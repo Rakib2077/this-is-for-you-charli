@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffd1dc; /* Pastel Pink Theme */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: #d81b60;
+        }
+        #screen-1 {
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            min-height: 80px; /* Gives space for the button to move out of */
+        }
+        button {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            z-index: 20;
+        }
+        #btn-yes {
+            background-color: #ff4081;
+            color: white;
+        }
+        #btn-yes:active {
+            transform: scale(0.95);
+        }
+        #btn-no {
+            background-color: white;
+            color: #ff4081;
+        }
+        #screen-2 {
+            display: none;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        #bg-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #ffb6c1;
+            opacity: 0.6;
+            overflow: hidden;
+            word-wrap: break-word;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        #popup-panel {
+            position: relative;
+            z-index: 10;
+            background-color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(216, 27, 96, 0.2);
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            transform: scale(0);
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        /* The pop-up animation */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Responsive adjustments for mobile */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            button { font-size: 1rem; padding: 10px 20px; }
+            #popup-panel { padding: 30px 40px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-1">
+        <h1>WILL YOU BE MY GIRLFRIEND AGAIN?</h1>
+        <div class="btn-container">
+            <button id="btn-yes">YES</button>
+            <button id="btn-no">NO</button>
+        </div>
+    </div>
+
+    <div id="screen-2">
+        <div id="bg-text"></div>
+        <div id="popup-panel">Then Call Me 📞</div>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btn-no');
+        const btnYes = document.getElementById('btn-yes');
+        const screen1 = document.getElementById('screen-1');
+        const screen2 = document.getElementById('screen-2');
+        const bgText = document.getElementById('bg-text');
+
+        let dodgeCount = 0;
+        const maxDodges = 5;
+
+        // Function to make the NO button run away
+        function moveNoButton() {
+            if (dodgeCount < maxDodges) {
+                // Change position to absolute so it can fly around the screen
+                btnNo.style.position = 'absolute';
+                
+                // Calculate safe boundaries so it doesn't go off-screen
+                const maxX = window.innerWidth - btnNo.offsetWidth - 20;
+                const maxY = window.innerHeight - btnNo.offsetHeight - 20;
+                
+                const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+                const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+                
+                btnNo.style.left = randomX + 'px';
+                btnNo.style.top = randomY + 'px';
+                
+                dodgeCount++;
+            } else if (dodgeCount === maxDodges) {
+                // Stop moving and change text after 5 dodges
+                btnNo.innerText = "Do you really wanna say no? 😭";
+                btnNo.style.position = 'relative'; // Put it back in the normal layout flow
+                btnNo.style.left = 'auto';
+                btnNo.style.top = 'auto';
+                dodgeCount++;
+            }
+        }
+
+        // Trigger movement on hover (for computers)
+        btnNo.addEventListener('mouseover', moveNoButton);
+        
+        // Trigger movement on touch (for phones)
+        btnNo.addEventListener('touchstart', function(e) {
+            if (dodgeCount <= maxDodges) {
+                e.preventDefault(); // Stop the touch from registering as an instant click
+                moveNoButton();
+            }
+        });
+
+        // If she clicks NO after it gives up, treat it as a YES
+        btnNo.addEventListener('click', function() {
+            if (dodgeCount > maxDodges) {
+                showSuccessScreen();
+            }
+        });
+
+        // Standard YES click
+        btnYes.addEventListener('click', showSuccessScreen);
+
+        function showSuccessScreen() {
+            // Hide first screen, show second
+            screen1.style.display = 'none';
+            screen2.style.display = 'flex';
+            
+            // Generate the repeating "I Love You" text for the background
+            const phrase = "I Love You ";
+            // Repeating it 1500 times is usually enough to cover a standard display
+            bgText.innerText = phrase.repeat(1500); 
+        }
+    </script>
+</body>
+</html>
